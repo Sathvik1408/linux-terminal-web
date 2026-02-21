@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  labels:
+    app: linux-executor-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: linux-executor-frontend
+  template:
+    metadata:
+      labels:
+        app: linux-executor-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: linux-executor-frontend:latest
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"

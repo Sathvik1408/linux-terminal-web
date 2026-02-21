@@ -1,0 +1,36 @@
+services:
+  # ── Sandbox image (built first so backend can pull it) ──────────────
+  sandbox:
+    build:
+      context: ./sandbox
+    image: linux-executor-sandbox
+    # This service just builds the image; actual containers are spun up by the backend.
+    command: [ "echo", "Sandbox image built" ]
+    restart: "no"
+
+  # ── FastAPI Backend ─────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+    image: linux-executor-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount Docker socket so backend can spawn sandbox containers
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - sandbox
+    restart: unless-stopped
+
+  # ── React Frontend (nginx) ──────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+    image: linux-executor-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
